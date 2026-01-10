@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Resources\RecipeResource;
 use App\Models\Recipe;
-use Illuminate\Support\Str;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class RecipeController extends Controller
 {
@@ -44,9 +47,27 @@ class RecipeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreRecipeRequest $request): JsonResponse
     {
-        //
+
+        $recipeResource = DB::transaction(function () use ($request) {
+            $data = $request->validated();
+            $recipe = Auth::user()->recipes()->create($data);
+
+            $ingredients = collect($data['ingredients'])->map(
+                fn($item) => [
+                    'ingredient_id' => (int) $item['id'],
+                    'quantity' => $item['quantity'],
+                    'unit' => $item['unit'] ?? null,
+                ]
+            )->toArray();
+
+            $recipe->ingredients()->attach($ingredients);
+
+            return new RecipeResource($recipe->load(['ingredients', 'user']));
+        });
+
+        return $recipeResource->response()->setStatusCode(201);
     }
 
     /**
