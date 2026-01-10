@@ -16,7 +16,14 @@ class IngredientResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name
+            'name' => $this->name,
+            'quantity' => $this->whenPivotLoaded('ingredient_recipe', function () {
+                return $this->pivot?->quantity;
+            }),
+            'unit' => $this->whenPivotLoaded('ingredient_recipe', function () {
+                return $this->pivot?->unit;
+            }),
+            'recipes' => RecipeResource::collection($this->whenLoaded('recipes')),
         ];
     }
 }
