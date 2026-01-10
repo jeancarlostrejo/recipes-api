@@ -75,7 +75,9 @@ class RecipeController extends Controller
      */
     public function show(Recipe $recipe)
     {
-        //
+        $recipe->load(['ingredients', 'user']);
+
+        return new RecipeResource($recipe);
     }
 
     /**
