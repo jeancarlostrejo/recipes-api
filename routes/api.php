@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\IngredientController;
+use App\Http\Controllers\RecipeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,4 +24,13 @@ Route::prefix('ingredients')->middleware('auth:sanctum')->group(function () {
     Route::get('/{ingredient}', [IngredientController::class, 'show']);
     Route::patch('/{ingredient}', [IngredientController::class, 'update']);
     Route::delete('/{ingredient}', [IngredientController::class, 'destroy']);
+});
+
+// Recipes Routes
+Route::prefix('recipes')->middleware('auth:sanctum')->group(function () {
+    Route::get('/', [RecipeController::class, 'index']);
+    Route::post('/', [RecipeController::class, 'store']);
+    Route::get('/{recipe}', [RecipeController::class, 'show']);
+    Route::patch('/{recipe}', [RecipeController::class, 'update']);
+    Route::delete('/{recipe}', [RecipeController::class, 'destroy']);
 });
