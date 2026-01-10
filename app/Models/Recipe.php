@@ -11,7 +11,7 @@ class Recipe extends Model
     protected $fillable = [
         'title',
         'description',
-        'intructions',
+        'instructions',
         'cuisine',
         'preparation_time',
         'cooking_time',
