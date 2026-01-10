@@ -18,7 +18,7 @@ class RecipeController extends Controller
         $query = Recipe::with(['ingredients', 'user']);
 
         if ($request->query('cuisine')) {
-            $query->cuisine($request->query('cuisine'));
+            $query->withCuisine($request->query('cuisine'));
         }
 
         if ($request->query('max_time')) {

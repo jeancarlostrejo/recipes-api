@@ -43,7 +43,7 @@ class Recipe extends Model
     }
 
     #[Scope]
-    protected function cuisine(Builder $query, $cuisine): void
+    protected function withCuisine(Builder $query, $cuisine): void
     {
         $query->where('cuisine', 'LIKE', "%{$cuisine}%");
     }
