@@ -22,7 +22,6 @@ class RecipeSeeder extends Seeder
         $user = User::first() ?? User::factory()->create([
             'name' => 'Chef Demo',
             'email' => 'chef@example.com',
-            'password' => bcrypt('password'),
         ]);
 
         // Obtener todos los ingredientes
@@ -702,16 +701,21 @@ class RecipeSeeder extends Seeder
                 'user_id' => $user->id,
             ]);
 
+            $dataIngredients = [];
+
             // Relacionar ingredientes
             foreach ($data['ingredients'] as $ingredient) {
                 $ingredientId = $ingredients[$ingredient['name']] ?? null;
+
                 if ($ingredientId) {
-                    $recipe->ingredients()->attach($ingredientId, [
+                    $dataIngredients[$ingredientId] = [
                         'quantity' => $ingredient['quantity'],
                         'unit' => $ingredient['unit'],
-                    ]);
+                    ];
                 }
             }
+
+            $recipe->ingredients()->attach($dataIngredients);
         }
     }
 }
