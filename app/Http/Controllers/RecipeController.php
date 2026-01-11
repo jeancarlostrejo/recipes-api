@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRecipeRequest;
+use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\RecipeResource;
 use App\Models\Recipe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -49,7 +51,6 @@ class RecipeController extends Controller
      */
     public function store(StoreRecipeRequest $request): JsonResponse
     {
-
         $recipeResource = DB::transaction(function () use ($request) {
             $data = $request->validated();
             $recipe = Auth::user()->recipes()->create($data);
@@ -67,13 +68,13 @@ class RecipeController extends Controller
             return new RecipeResource($recipe->load(['ingredients', 'user']));
         });
 
-        return $recipeResource->response()->setStatusCode(201);
+        return $recipeResource->response()->setStatusCode(Response::HTTP_CREATED);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Recipe $recipe)
+    public function show(Recipe $recipe): JsonResource
     {
         $recipe->load(['ingredients', 'user']);
 
@@ -83,16 +84,37 @@ class RecipeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Recipe $recipe)
+    public function update(UpdateRecipeRequest $request, Recipe $recipe): JsonResource
     {
-        //
+        $recipeResource = DB::transaction(function () use ($request, $recipe) {
+            $data = $request->validated();
+            $recipe->update($data);
+
+            if (isset($data['ingredients'])) {
+                $ingredients = collect($data['ingredients'])->map(
+                    fn($item) => [
+                        'ingredient_id' => (int) $item['id'],
+                        'quantity' => $item['quantity'],
+                        'unit' => $item['unit'] ?? null,
+                    ]
+                )->toArray();
+
+                $recipe->ingredients()->sync($ingredients);
+            }
+
+            return new RecipeResource($recipe->load(['ingredients', 'user']));
+        });
+
+        return $recipeResource;
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Recipe $recipe)
+    public function destroy(Recipe $recipe): JsonResponse
     {
-        //
+        $recipe->delete();
+
+        return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 }
