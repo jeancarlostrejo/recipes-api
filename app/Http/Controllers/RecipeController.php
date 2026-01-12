@@ -6,6 +6,7 @@ use App\Http\Requests\StoreRecipeRequest;
 use App\Http\Requests\UpdateRecipeRequest;
 use App\Http\Resources\RecipeResource;
 use App\Models\Recipe;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,30 +21,12 @@ class RecipeController extends Controller
      */
     public function index(Request $request): JsonResource
     {
-        $query = Recipe::with(['ingredients', 'user']);
+        $recipes = Recipe::search($request->query('q'))
+            ->query(function (Builder $q) {
+                return $q->with(['ingredients', 'user']);
+            })->paginate();
 
-        if ($request->query('cuisine')) {
-            $query->withCuisine($request->query('cuisine'));
-        }
-
-        if ($request->query('max_time')) {
-            $query->maxTotalTime($request->query('max_time'));
-        }
-
-        if ($dietary = $request->query('dietary')) {
-
-            $query->dietary($dietary);
-        }
-
-        if ($ingredient = $request->query('ingredient')) {
-            $query->withIngredient($ingredient);
-        }
-
-        if ($term = $request->query('search')) {
-            $query->searchTerm($term);
-        }
-
-        return RecipeResource::collection($query->paginate());
+        return RecipeResource::collection($recipes);
     }
 
     /**

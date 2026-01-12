@@ -85,4 +85,33 @@ class Recipe extends Model
                 ->orWhere('instructions', 'LIKE', "%{$term}%");
         });
     }
+
+    /**
+     * Get the indexable data array for the model.
+     *
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+
+        $this->loadMissing(['user', 'ingredients']);
+
+        $array = $this->toArray();
+
+        $array['author_name'] = $this->user->name;
+        $array['ingredients_names'] = $this->ingredients->pluck('name')->toArray();
+
+        return array_merge($array, [
+            'id' => (string) $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'instructions' => $this->instructions,
+            'cuisine' => $this->cuisine,
+            'preparation_time' => (int) $this->preparation_time,
+            'cooking_time' => (int) $this->cooking_time,
+            'servings' => (int) $this->servings,
+            'dietary_info' => $this->dietary_info,
+            'created_at' => $this->created_at->timestamp,
+        ]);
+    }
 }

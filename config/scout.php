@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Recipe;
+
 return [
 
     /*
@@ -181,28 +183,64 @@ return [
         ],
         // 'max_total_results' => env('TYPESENSE_MAX_TOTAL_RESULTS', 1000),
         'model-settings' => [
-            // User::class => [
-            //     'collection-schema' => [
-            //         'fields' => [
-            //             [
-            //                 'name' => 'id',
-            //                 'type' => 'string',
-            //             ],
-            //             [
-            //                 'name' => 'name',
-            //                 'type' => 'string',
-            //             ],
-            //             [
-            //                 'name' => 'created_at',
-            //                 'type' => 'int64',
-            //             ],
-            //         ],
-            //         'default_sorting_field' => 'created_at',
-            //     ],
-            //     'search-parameters' => [
-            //         'query_by' => 'name'
-            //     ],
-            // ],
+            Recipe::class => [
+                'collection-schema' => [
+                    'fields' => [
+                        [
+                            'name' => 'id',
+                            'type' => 'string',
+                        ],
+                        [
+                            'name' => 'title',
+                            'type' => 'string',
+                        ],
+                        [
+                            'name' => 'description',
+                            'type' => 'string',
+                        ],
+                        [
+                            'name' => 'instructions',
+                            'type' => 'string',
+                        ],
+                        [
+                            'name' => 'cuisine',
+                            'type' => 'string',
+                        ],
+                        [
+                            'name' => 'preparation_time',
+                            'type' => 'int32',
+                        ],
+                        [
+                            'name' => 'cooking_time',
+                            'type' => 'int32',
+                        ],
+                        [
+                            'name' => 'servings',
+                            'type' => 'int32',
+                        ],
+                        [
+                            'name' => 'dietary_info',
+                            'type' => 'string[]',
+                        ],
+                        [
+                            'name' => 'created_at',
+                            'type' => 'int64',
+                        ],
+                        [
+                            'name' => 'author_name',
+                            'type' => 'string',
+                        ],
+                        [
+                            'name' => 'ingredients_names',
+                            'type' => 'string[]',
+                        ]
+                    ],
+                    'default_sorting_field' => 'created_at',
+                ],
+                'search-parameters' => [
+                    'query_by' => 'title,description,instructions,cuisine,dietary_info,author_name,ingredients_names',
+                ],
+            ],
         ],
         'import_action' => env('TYPESENSE_IMPORT_ACTION', 'upsert'),
     ],
